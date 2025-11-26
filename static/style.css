@@ -1,0 +1,129 @@
+/* ------------------------------
+   Global Styling
+--------------------------------*/
+body {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    background-attachment: fixed;
+    font-family: "Poppins", sans-serif;
+    color: #333;
+}
+
+/* Smooth fade animation */
+.fade-in {
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------
+   Navbar
+--------------------------------*/
+.navbar {
+    background: rgba(0, 0, 0, 0.75) !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+}
+
+/* ------------------------------
+   Main Card
+--------------------------------*/
+.card {
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(15px);
+    color: white;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.card-body {
+    background: transparent !important;
+}
+
+/* ------------------------------
+   Form Inputs
+--------------------------------*/
+.form-select, .form-control {
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.85);
+    border: none;
+    transition: 0.3s ease;
+}
+
+.form-select:focus, .form-control:focus {
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
+    transform: scale(1.02);
+}
+
+/* ------------------------------
+   Prediction Result Cards
+--------------------------------*/
+#resultSection .card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 15px;
+    color: white;
+    border: solid 1px rgba(255, 255, 255, 0.4);
+}
+
+#trafficVolume, #congestionLevel {
+    font-size: 2.5rem;
+}
+
+/* Border colors for prediction boxes */
+.border-success {
+    border: 2px solid #00d27a !important;
+}
+
+.border-warning {
+    border: 2px solid #ffd23f !important;
+}
+
+/* ------------------------------
+   Buttons
+--------------------------------*/
+.btn-primary {
+    background: #0047ff;
+    border-radius: 12px;
+    padding: 12px 30px;
+    font-weight: bold;
+    transition: 0.25s ease;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #0031b3;
+    transform: scale(1.05);
+}
+
+/* ------------------------------
+   Footer
+--------------------------------*/
+footer {
+    color: white !important;
+    opacity: 0.9;
+}
+
+/* ------------------------------
+   Mobile Responsive
+--------------------------------*/
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    #trafficVolume, #congestionLevel {
+        font-size: 2rem;
+    }
+
+    .card {
+        padding: 20px !important;
+    }
+}
+

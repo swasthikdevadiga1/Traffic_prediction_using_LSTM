@@ -1,0 +1,22 @@
+# === Core Dependencies ===
+Flask==3.0.3
+gunicorn==21.2.0  # For deployment (optional)
+requests==2.32.3
+
+# === Data Science / ML ===
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.2
+tensorflow==2.17.0
+keras==3.4.1
+
+# === Explainability / Responsible AI (Optional) ===
+shap==0.44.1
+pyarrow==17.0.0
+
+# === Utility / API Tools (Optional) ===
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# === Visualization / Debugging ===
+matplotlib==3.9.2

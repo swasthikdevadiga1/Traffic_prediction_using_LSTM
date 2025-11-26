@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Optimization System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">🚦 Traffic Optimization System</a>
+        </div>
+        <div>
+        <a href="/admin" class="btn btn-warning ms-auto">Admin Panel</a>
+        </div>
+
+    </nav>
+
+    <!-- Main Card -->
+    <div class="container mt-5 mb-5">
+        <div class="card shadow-lg p-4 border-0">
+            <h3 class="text-center mb-4">Responsible AI for Urban Mobility</h3>
+            <p class="text-center text-muted mb-4">
+                Predict <b>Traffic Volume</b> and <b>Congestion Level</b> for your selected city junction.
+            </p>
+
+            <!-- Form -->
+            <form id="predictForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="city" class="form-label fw-semibold">City Name</label>
+                        <select class="form-select" id="city" name="city" required>
+                            <option value="">-- Select City --</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="junction" class="form-label fw-semibold">Junction Name</label>
+                        <select class="form-select" id="junction" name="junction" required>
+                            <option value="">-- Select Junction --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-4 shadow-sm">Predict</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Prediction Result Section -->
+        <div id="resultSection" class="mt-5" style="display: none;">
+            <div class="card shadow border-0 p-4 text-center fade-in">
+                <h4 class="fw-bold mb-3">Prediction Results</h4>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-success mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Predicted Traffic Volume</h6>
+                                <h3 id="trafficVolume" class="text-success fw-bold">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-warning mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Predicted Congestion Level</h6>
+                                <h3 id="congestionLevel" class="text-warning fw-bold">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info fw-semibold" id="suggestion">Prediction pending...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-5 py-4 text-muted small">
+        &copy; 2025 Responsible AI for Urban Mobility 
+    </footer>
+
+    <!-- jQuery + Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        
+        $("#city").on("change", function () {
+            const city = $(this).val();
+            const junctionSelect = $("#junction");
+            junctionSelect.html('<option>Loading...</option>');
+
+            if (!city) {
+                junctionSelect.html('<option value="">-- Select Junction --</option>');
+                return;
+            }
+
+            fetch(`/get_junctions?city=${encodeURIComponent(city)}`)
+                .then(response => response.json())
+                .then(data => {
+                    junctionSelect.empty();
+                    if (data.junctions && data.junctions.length > 0) {
+                        junctionSelect.append('<option value="">-- Select Junction --</option>');
+                        data.junctions.forEach(junction => {
+                            junctionSelect.append(`<option value="${junction}">${junction}</option>`);
+                        });
+                    } else {
+                        junctionSelect.html('<option disabled>No junctions found</option>');
+                    }
+                })
+                .catch(err => {
+                    console.error("Error fetching junctions:", err);
+                    junctionSelect.html('<option disabled>Error loading junctions</option>');
+                });
+        });
+
+       
+        $("#predictForm").on("submit", function (e) {
+            e.preventDefault();
+            const city = $("#city").val();
+            const junction = $("#junction").val();
+            if (!city || !junction) {
+                alert("Please select both City and Junction.");
+                return;
+            }
+
+            $("#resultSection").hide();
+            $.ajax({
+                url: "/predict",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ city: city, junction: junction }),
+                success: function (data) {
+                    if (data.error) {
+                        alert("Error: " + data.error);
+                        return;
+                    }
+
+                    $("#trafficVolume").text(data.prediction["Traffic Volume"].toFixed(0));
+                    $("#congestionLevel").text(data.prediction["Congestion Level"].toFixed(2));
+
+                    const cong = data.prediction["Congestion Level"];
+                    let suggestion = "";
+                    if (cong < 20) {
+                        suggestion = "✅ Smooth traffic — no delay expected.";
+                    } else if (cong < 40 && cong>20) {
+                        suggestion = "⚠️ Moderate congestion — plan 10–15 min extra.";
+                    } else {
+                        suggestion = "🚦 Heavy congestion — consider alternate route.";
+                    }
+
+                    $("#suggestion").text(suggestion);
+                    $("#resultSection").fadeIn();
+                },
+                error: function (xhr) {
+                    alert("❌ Error: " + xhr.responseText);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
